@@ -14,7 +14,7 @@ export const firebaseConfig = {
 export const ADMIN_EMAIL = "hospitaldevlok@gmail.com";
 
 // Appointment booking: google-sheet-script.gs ko Apps Script mein deploy karke jo "Web app URL" mile, wo yahan daalein.
-export const BOOKING_SCRIPT_URL = "PASTE_WEB_APP_URL_HERE";
+export const BOOKING_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnqQGCQyL9Slpf_q4Q8h_iDTsiWPNawbk5kgkWmB-l8ejvrDweLZd5kiToDGL6PeXN/exec";
 
 // "Devlok Hospital" Google Sheet ka link (admin page par "Appointments sheet kholo" button ke liye).
-export const SHEET_URL = "PASTE_SHEET_LINK_HERE";
+export const SHEET_URL = "https://docs.google.com/spreadsheets/d/1QlXvQYF6cauZ-Zb_i4_MVBh7KqlJybbUZFE7BWoGIyU/edit";
