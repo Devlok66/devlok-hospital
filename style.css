@@ -1,0 +1,28 @@
+:root{color-scheme:light;--bg:#ffffff;--ink:#10262d;--soft:#eef6f6;--teal:#0f4c5c;--acc:#d7262e;--line:#d5e4e6;--mute:#51686e;--ok:#2f8f6b;--warn:#b8860b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:800}
+h2{font-size:clamp(28px,4vw,40px)}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,.btn{font:600 16px Mukta,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink)}
+button.red,.btn.red{background:var(--acc);border-color:var(--acc)}
+button.small{min-height:36px;padding:4px 10px;font-size:15px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:16px Mukta,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.scroll{overflow-x:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}
+header{background:var(--teal);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:8px;background:#fff;display:grid;place-items:center;font-style:normal;color:var(--acc);font-size:24px;line-height:1}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a,nav button{text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;background:transparent;border:0;color:#fff;min-height:40px}
+nav a:hover,nav button:hover,nav .on{background:#ffffff26}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}

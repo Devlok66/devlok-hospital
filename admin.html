@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Devlok Hospital — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+main{padding:24px 0 70px}
+.panel{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.msg{font-size:15px;color:var(--mute);min-height:1.4em}
+.msg.err{color:#b3261e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0 14px}
+.stat{background:var(--soft);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat span{font-size:14px;color:var(--mute)}
+.stat.bad b{color:var(--acc)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tabs button{background:transparent;color:var(--ink);border-color:var(--line)}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tag{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--soft)}
+.tag.stop{background:var(--acc);color:#fff}.tag.ok{background:var(--ok);color:#fff}.tag.warn{background:#fde9b8;color:#6b4e00}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px}
+dialog{border:0;border-radius:16px;padding:20px;max-width:560px;width:calc(100% - 32px)}
+dialog::backdrop{background:#0008}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="index.html"><i>+</i>Devlok Admin</a>
+<nav id="nav" hidden><button data-v="dev" class="on">Dev (AI)</button><button data-v="pharmacy">Pharmacy</button><button data-v="settings">Settings</button><button id="logout">Logout</button></nav>
+</div></header>
+
+<main class="wrap">
+
+<style>
+.login{max-width:460px;margin:30px auto;display:grid;gap:14px}
+.login h1{font-size:34px}
+</style>
+<section id="vLogin" class="login">
+<h1>Admin login</h1>
+<p class="mute">Sirf hospital manager ke liye. Password ke baad Google Authenticator app ka 6 digit code lagega.</p>
+<form id="fPw" style="display:grid;gap:12px">
+<label>Admin email<input id="email" type="email" autocomplete="username" readonly></label>
+<label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+<button class="red">Aage badho</button>
+<button type="button" class="ghost" id="forgot">Password bhool gaye?</button>
+</form>
+<form id="fCode" hidden style="display:grid;gap:12px">
+<label>Google Authenticator ka 6 digit code<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
+<button class="red">Login karo</button>
+</form>
+<form id="fEnroll" hidden style="display:grid;gap:12px">
+<h3 style="margin:0">Pehli baar: Google Authenticator jodo</h3>
+<ol style="margin:0;padding-left:20px"><li>Phone par Google Authenticator app kholein, "+" dabayein, phir "Scan a QR code" chunein.</li><li>Neeche wala QR scan karein. Scan na ho to "Enter a setup key" mein ye key daalein.</li><li>App mein jo 6 digit code dikhe, wo yahan likhein.</li></ol>
+<div id="qr" style="background:#fff;padding:12px;justify-self:start;border-radius:10px"></div>
+<code id="secret" style="font-size:18px;letter-spacing:2px;background:var(--soft);padding:8px 10px;border-radius:8px"></code>
+<label>App ka 6 digit code<input id="ecode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
+<button class="red">Authenticator jodo</button>
+</form>
+<div class="msg" id="mLogin"></div>
+</section>
+
+<style>
+.devhead{display:grid;grid-template-columns:80px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:14px}
+.devhead h1{font-size:clamp(28px,4.5vw,40px);margin:0}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+.who div{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.who b{display:block;font-size:17px}
+.cards{display:grid;gap:12px}
+.card{border:1.5px solid var(--line);border-left-width:6px;border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.card.call_today{border-left-color:var(--ok)}.card.send_message{border-left-color:var(--acc)}.card.ask_admin{border-left-color:#d4a017}.card.leave_alone{border-left-color:#8a9ba0}
+.card .top{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.card .nm{font-weight:800;font-size:19px}
+.note{font-size:15px;background:var(--soft);border-radius:8px;padding:6px 10px}
+.why b{color:var(--acc)}
+.card textarea{min-height:90px;resize:vertical}
+.warn{font-size:14px;color:var(--warn)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;flex:1 1 160px}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+#log{font-size:14px;color:var(--mute);max-height:140px;overflow:auto;background:var(--soft);border-radius:8px;padding:8px 10px;white-space:pre-wrap}
+</style>
+<section id="vDev" hidden>
+<div class="devhead">
+<svg viewBox="0 0 96 96" width="80" height="80" aria-hidden="true"><rect x="14" y="22" width="68" height="56" rx="18" fill="#0f4c5c"/><rect x="45" y="8" width="6" height="16" fill="#0f4c5c"/><circle cx="48" cy="8" r="6" fill="#d7262e"/><circle cx="36" cy="48" r="7" fill="#fff"/><circle cx="60" cy="48" r="7" fill="#fff"/><circle cx="37" cy="49" r="3" fill="#0f4c5c"/><circle cx="61" cy="49" r="3" fill="#0f4c5c"/><rect x="36" y="62" width="24" height="5" rx="2.5" fill="#d7262e"/></svg>
+<div><h1>Namaste, main Dev hoon</h1><p class="mute" style="margin:0">Aaj: <b id="today"></b></p><a class="btn ghost" id="sheetBtn" target="_blank" rel="noopener" style="margin-top:8px">Appointments sheet kholo</a></div>
+</div>
+<div class="panel" id="keyBox" hidden style="border-color:var(--acc);display:grid;gap:10px">
+<h3 style="margin:0">Dev ko chalane ke liye Gemini API key daalein</h3>
+<p class="mute" style="margin:0">Key <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> se free mein banayein ("Create API key"). Key sirf isi browser mein save hoti hai.</p>
+<form id="keyForm" class="row"><input id="kbKey" type="password" autocomplete="off" placeholder="Yahan Gemini API key paste karein" style="flex:1 1 280px" aria-label="Gemini API key"><button class="red">Save karo</button></form>
+<div class="msg" id="mK"></div>
+</div>
+<div class="who">
+<div><b>Dev = AI helper (Gemini)</b>Enquiries padhta hai, decision aur message ka draft banata hai. Khud kuch nahi bhejta.</div>
+<div><b>Admin = Hospital manager</b>Aap. Har message aap approve karte ho aur khud bhejte ho.</div>
+<div><b>Pakke niyam</b>Jo mana kar chuke unhe kabhi message nahi. Koi bani-banayi baat nahi.</div>
+</div>
+
+<div class="panel">
+<h3>1. Enquiry list upload karo (CSV)</h3>
+<input type="file" id="csv" accept=".csv,text/csv" aria-label="CSV file chunein">
+<div id="mapbox" hidden style="margin-top:12px">
+<p class="mute" style="margin:0 0 8px">Columns sahi hain? Zarurat ho to badlein:</p>
+<div class="grid" id="mapgrid"></div>
+<div class="row" style="margin-top:12px"><button id="saveAdd">List mein jodo</button><button id="saveReplace" class="ghost">Purani list hata ke nayi daalo</button></div>
+</div>
+<div class="msg" id="m1"></div>
+</div>
+
+<div class="panel">
+<h3>2. Dev ko kaam do</h3>
+<div class="row"><button id="run" class="red">Dev, aaj ki list check karo</button><button id="stop" class="ghost" hidden>Roko</button><div class="bar"><i id="prog"></i></div></div>
+<div class="msg" id="m2"></div>
+<div id="log" hidden></div>
+</div>
+
+<style>
+.chat{display:grid;gap:10px}
+#chatLog{display:grid;gap:8px;max-height:380px;overflow:auto;padding:4px}
+.bub{padding:8px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap;font-size:16px}
+.bub.me{background:var(--teal);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.bub.dev{background:var(--soft);justify-self:start;border-bottom-left-radius:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;font-size:14px;padding:4px 10px;background:transparent;color:var(--ink);border-color:var(--line)}
+</style>
+<div class="panel chat">
+<h3 style="margin:0">Dev se baat karo</h3>
+<div id="chatLog"><div class="bub dev">Namaste! Main Dev hoon. Enquiries ya pharmacy stock ke baare mein kuch bhi poochiye. Main sirf jaankari deta hoon aur draft banata hoon — kuch bhejta nahi.</div></div>
+<div class="chips" id="chips"><button>Aaj kisko call karna hai?</button><button>Kaun se messages approval ke liye baaki hain?</button><button>Kaun si dawaiyan khatam hone wali hain?</button><button>Is hafte kitni nayi enquiries aayi?</button></div>
+<form id="chatForm" class="row"><input id="chatIn" placeholder="Dev se poochiye..." style="flex:1 1 240px" autocomplete="off"><button id="chatBtn">Bhejo</button></form>
+</div>
+
+<div class="stats" id="stats"></div>
+<div class="row" style="justify-content:space-between"><div class="tabs" id="tabs"></div><button id="dl" class="ghost">Updated sheet download (CSV)</button></div>
+<div class="cards" id="cards"><div class="empty">Abhi koi enquiry nahi hai. Upar se CSV upload karein.</div></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td input{min-height:38px;width:90px}
+tr.low td.q{color:var(--acc);font-weight:800}
+</style>
+<section id="vPharmacy" hidden>
+<h1 style="font-size:clamp(28px,4.5vw,40px)">Pharmacy stock</h1>
+<div class="stats" id="pstats"></div>
+<div class="panel">
+<div class="row"><button id="addMed">+ Nayi dawai</button><button id="weekly" class="red">Is hafte ka stock update</button><button id="devPharm" class="ghost">Dev se stock report</button><button id="pubSync" class="ghost">Website ki list update karo</button></div>
+<p class="mute" style="font-size:14px;margin:6px 0 0">Website par sirf dawai ka naam, salt, MRP aur "uplabdh / thodi bachi / nahi hai" dikhta hai — stock ginti, batch aur supplier nahi.</p>
+<div class="row" style="margin-top:10px"><label style="flex:1 1 220px">Dhoondho<input id="psearch" placeholder="Dawai ka naam ya salt"></label>
+<label style="flex:0 1 200px">Dikhao<select id="pfilter"><option value="all">Sab</option><option value="low">Kam stock</option><option value="exp">Expiry paas (60 din)</option><option value="old">7 din se update nahi</option></select></label></div>
+<div class="msg" id="mP"></div>
+<div id="devReport" class="note" hidden style="margin-top:8px;white-space:pre-wrap"></div>
+</div>
+<div id="weeklyBox" class="panel" hidden>
+<h3>Weekly update — jo ginti hui, wahi likho</h3>
+<p class="mute" style="margin-top:0">Sirf badle hue number save honge. Khaali chhodne par purana stock rahega.</p>
+<div class="scroll"><table><thead><tr><th>Dawai</th><th>Batch</th><th>Abhi system mein</th><th>Nayi ginti</th></tr></thead><tbody id="wbody"></tbody></table></div>
+<div class="row" style="margin-top:12px"><button id="wsave">Sab save karo</button><button id="wcancel" class="ghost">Band karo</button></div>
+</div>
+<div class="scroll"><table><thead><tr><th>Dawai</th><th>Salt / generic</th><th>Batch</th><th>Expiry</th><th class="num">Stock</th><th class="num">Min</th><th class="num">MRP ₹</th><th>Last update</th><th></th></tr></thead><tbody id="pbody"></tbody></table></div>
+<div class="row" style="margin-top:14px"><label style="flex:0 1 300px">Medicines CSV import<input type="file" id="pcsv" accept=".csv,text/csv"></label><button id="pexport" class="ghost">Stock CSV download</button></div>
+<p class="mute" style="font-size:14px">CSV columns: name, generic, batch, expiry (YYYY-MM-DD), qty, minQty, mrp, supplier</p>
+</section>
+
+<section id="vSettings" hidden>
+<h1 style="font-size:clamp(28px,4.5vw,40px)">Settings</h1>
+<div class="panel" style="display:grid;gap:12px;max-width:620px">
+<h3>Gemini API key (Dev ke liye)</h3>
+<p class="mute" style="margin:0">Key <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> se free mein banti hai. Ye sirf isi computer ke browser mein save hoti hai, kahin aur nahi jaati.</p>
+<label>API key<input id="gkey" type="password" autocomplete="off" placeholder="AIza..."></label>
+<label>Model<input id="gmodel" value="gemini-3.5-flash-lite"></label>
+<div class="row"><button id="gsave">Save karo</button><button id="gtest" class="ghost">Test karo</button><button id="gclear" class="ghost">Key hatao</button></div>
+<div class="msg" id="mS"></div>
+</div>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dform" style="display:grid;gap:12px"></form></dialog>
+
+<script>setTimeout(()=>{if(!window.__devlokOk&&!document.getElementById('mLogin').textContent){const m=document.getElementById('mLogin');m.textContent='Login system load nahi hua — internet check karein ya page refresh karein.';m.classList.add('err')}},8000)</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged, signOut, multiFactor, getMultiFactorResolver, TotpMultiFactorGenerator } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, ADMIN_EMAIL, SHEET_URL } from "./firebase-config.js";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const NOW=new Date(),TODAY=ymd(NOW);
+const say=(id,t,err)=>{const e=$(id);e.textContent=t;e.classList.toggle('err',!!err)};
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function ask(title,body,ok='Haan'){return new Promise(res=>{const f=$('dform');f.innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p><div class="row"><button value="ok" class="red">${esc(ok)}</button><button value="no" class="ghost">Nahi</button></div>`;const d=$('dlg');d.onclose=()=>res(d.returnValue==='ok');d.returnValue='';d.showModal()})}
+
+$('today').textContent=NOW.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('email').value=ADMIN_EMAIL;
+if(/^https:\/\/docs\.google\.com\//.test(SHEET_URL))$('sheetBtn').href=SHEET_URL;else $('sheetBtn').hidden=true;
+
+if(String(firebaseConfig.apiKey).startsWith('PASTE')){say('mLogin','Setup baaki hai: firebase-config.js mein Firebase ki values daalein (README dekhein).',true);$('fPw').querySelector('button').disabled=true;throw new Error('config')}
+
+window.__devlokOk=1;
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);auth.languageCode='hi';
+const db=getFirestore(app);
+
+/* ---------- LOGIN (password + Google Authenticator / TOTP) ---------- */
+const hasTotp=u=>multiFactor(u).enrolledFactors.some(f=>f.factorId===TotpMultiFactorGenerator.FACTOR_ID);
+let resolver=null,secret=null,justEnrolled=false;
+const step=v=>{$('fPw').hidden=v!=='pw';$('fCode').hidden=v!=='code';$('fEnroll').hidden=v!=='enroll'};
+$('fPw').onsubmit=async ev=>{ev.preventDefault();say('mLogin','Check ho raha hai...');
+  try{await signInWithEmailAndPassword(auth,ADMIN_EMAIL,$('pw').value);$('pw').value=''}
+  catch(e){
+    if(e.code==='auth/multi-factor-auth-required'){resolver=getMultiFactorResolver(auth,e);$('pw').value='';step('code');$('code').focus();say('mLogin','Ab Google Authenticator app ka code daalein.');return}
+    say('mLogin',/wrong-password|invalid-credential|user-not-found/.test(e.code||'')?'Password galat hai.':/too-many/.test(e.code||'')?'Bahut baar galat hua — thodi der baad try karein.':'Login nahi hua: '+(e.code||e.message),true)}};
+$('fCode').onsubmit=async ev=>{ev.preventDefault();
+  const hint=resolver?.hints.find(h=>h.factorId===TotpMultiFactorGenerator.FACTOR_ID);
+  if(!hint){say('mLogin','Authenticator juda nahi mila. Dobara login karein.',true);step('pw');return}
+  try{await resolver.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(hint.uid,$('code').value.trim()));$('code').value=''}
+  catch(e){say('mLogin','Code galat hai ya time nikal gaya — app mein naya code dekhein.',true)}};
+$('forgot').onclick=async()=>{try{await sendPasswordResetEmail(auth,ADMIN_EMAIL);say('mLogin','Password reset ka link '+ADMIN_EMAIL+' par bhej diya.')}catch(e){say('mLogin','Link nahi gaya: '+(e.code||e.message),true)}};
+async function startEnroll(u){
+  if(!u.emailVerified){try{await sendEmailVerification(u)}catch(e){}await signOut(auth);step('pw');say('mLogin','Pehle email verify karein: '+ADMIN_EMAIL+' par link bheja hai. Verify karke dobara login karein.',true);return}
+  try{secret=await TotpMultiFactorGenerator.generateSecret(await multiFactor(u).getSession());
+    $('secret').textContent=secret.secretKey;$('qr').textContent='';
+    if(window.QRCode)new QRCode($('qr'),{text:secret.generateQrCodeUrl(ADMIN_EMAIL,'Devlok Hospital Admin'),width:200,height:200});
+    step('enroll');say('mLogin','')}
+  catch(e){await signOut(auth);step('pw');say('mLogin','Authenticator shuru nahi hua: '+(e.code||e.message)+' (README ka Step 1 dekhein).',true)}}
+$('fEnroll').onsubmit=async ev=>{ev.preventDefault();
+  try{await multiFactor(auth.currentUser).enroll(TotpMultiFactorGenerator.assertionForEnrollment(secret,$('ecode').value.trim()),'Google Authenticator');
+    justEnrolled=true;await signOut(auth);step('pw');say('mLogin','Authenticator jud gaya! Ab password aur app ka code daal kar login karein.')}
+  catch(e){say('mLogin','Code galat hai — app mein naya code dekh kar dobara likhein.',true)}};
+$('logout').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+  if(u&&u.email!==ADMIN_EMAIL){await signOut(auth);say('mLogin','Ye account admin nahi hai.',true);return}
+  if(u&&!hasTotp(u)){$('vLogin').hidden=false;$('nav').hidden=true;startEnroll(u);return}
+  const inn=!!u;$('vLogin').hidden=inn;$('nav').hidden=!inn;
+  if(inn){show('dev');loadEnq();loadMeds()}else{['vDev','vPharmacy','vSettings'].forEach(v=>$(v).hidden=true);if(!justEnrolled&&$('fEnroll').hidden)step('pw')}
+  justEnrolled=false;
+});
+function show(v){['dev','pharmacy','settings'].forEach(x=>$('v'+x[0].toUpperCase()+x.slice(1)).hidden=x!==v);document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ---------- SETTINGS (Gemini) ---------- */
+$('gkey').value=lsGet('devlok-gkey');$('gmodel').value=lsGet('devlok-gmodel')||'gemini-3.5-flash-lite';
+const showKeyBox=()=>{$('keyBox').hidden=!!lsGet('devlok-gkey')};showKeyBox();
+$('keyForm').onsubmit=async ev=>{ev.preventDefault();const k=$('kbKey').value.trim();if(!k){say('mK','Key paste karein.',true);return}
+  lsSet('devlok-gkey',k);$('gkey').value=k;$('kbKey').value='';say('mK','Check kar raha hoon...');
+  try{await gemini([{role:'user',parts:[{text:'Reply with just: OK'}]}],null,'You are a test.');say('mK','');showKeyBox();say('m2','Gemini key chal rahi hai — Dev taiyaar hai.')}
+  catch(e){say('mK',e.message,true)}};
+$('gsave').onclick=()=>{lsSet('devlok-gkey',$('gkey').value.trim());lsSet('devlok-gmodel',$('gmodel').value.trim());say('mS','Save ho gaya.');showKeyBox()};
+$('gclear').onclick=()=>{$('gkey').value='';lsSet('devlok-gkey','');say('mS','Key hata di.');showKeyBox()};
+$('gtest').onclick=async()=>{say('mS','Check kar raha hoon...');try{const c=await gemini([{role:'user',parts:[{text:'Reply with just: OK'}]}],null,'You are a test.');say('mS','Gemini chal raha hai: '+(c?.parts?.map(p=>p.text||'').join('').trim()||'OK'))}catch(e){say('mS',e.message,true)}};
+
+async function gemini(contents,tools,system){
+  const key=lsGet('devlok-gkey'),model=lsGet('devlok-gmodel')||'gemini-3.5-flash-lite';
+  if(!key)throw new Error('Pehle Settings mein Gemini API key daalein.');
+  const body={systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.3}};
+  if(tools)body.tools=[{functionDeclarations:tools}];
+  for(let attempt=0;attempt<4;attempt++){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+    let j={};try{j=await r.json()}catch(e){}
+    if(r.status===429&&attempt<3){say('m2','Gemini ki free limit — 30 second ruk kar dobara...');await new Promise(s=>setTimeout(s,30000));continue}
+    if(!r.ok)throw new Error(r.status===400||r.status===403?'Gemini key ya model galat hai: '+(j.error?.message||r.status):'Gemini error: '+(j.error?.message||r.status));
+    return j.candidates?.[0]?.content||null;
+  }
+  throw new Error('Gemini abhi busy hai, baad mein try karein.');
+}
+
+/* ---------- ENQUIRIES ---------- */
+const LABEL={call_today:'Aaj call karo',send_message:'Message bhejo',leave_alone:'Abhi chhod do',ask_admin:'Admin se poocho'};
+const FIELDS={name:['Naam',/name|naam|patient/i],phone:['Phone',/phone|mobile|mob|contact|number|whatsapp/i],note:['Note / Enquiry',/note|remark|enquir|inquir|comment|query|message|detail|reason|baat/i],enqDate:['Enquiry date',/^date$|enquiry.?date|created|tarikh|received/i],followDate:['Follow-up date',/follow|next|callback|due/i],status:['Status / Consent',/status|consent|dnd|opt|stop/i]};
+const STOP=/\b(stop|unsubscribe|unsubscribed|dnd|opt(ed)?[\s-]?out|do not (call|contact|message|disturb)|don'?t (call|contact|message|disturb)|no (more )?(calls?|messages?|contact))\b|\bmat\s+(karo|karna|kijiye|kariye|kare|karein|bhejo|bhejna|bhejiye)\b|band\s+kar|nahi\s+chahiye|nahin\s+chahiye|pareshan\s+(mat|na)|मत\s*(करो|करें|कीजिए|करना|भेजो|भेजें)|बंद\s*कर|नहीं\s*चाहिए|परेशान\s*(मत|न)/i;
+const optedOut=e=>STOP.test(e.note||'')||STOP.test(e.status||'')||/^(stop|dnd|no|opted out|unsubscribed|mana)$/i.test((e.status||'').trim());
+const OUT=['name','phone','note','enqDate','followDate','status','decision','reason','message','adminStatus','checkedOn'];
+
+let ENQ=[],filter='all',pending=null;
+async function loadEnq(){try{const s=await getDocs(collection(db,'enquiries'));ENQ=s.docs.map(d=>({id:d.id,...d.data()}));ENQ.sort((a,b)=>(a.order||0)-(b.order||0));renderEnq()}catch(e){say('m1','Data load nahi hua: '+(e.code||e.message),true)}}
+const upd=async(e,patch)=>{Object.assign(e,patch);renderEnq();try{await updateDoc(doc(db,'enquiries',e.id),patch)}catch(x){say('m2','Save nahi hua: '+(x.code||x.message),true)}};
+
+$('csv').onchange=ev=>{const f=ev.target.files[0];if(!f)return;
+  Papa.parse(f,{header:true,skipEmptyLines:true,complete:r=>{
+    const H=(r.meta.fields||[]).filter(Boolean);const map={};
+    for(const k in FIELDS){const h=H.find(h=>FIELDS[k][1].test(h)&&!Object.values(map).includes(h));if(h)map[k]=h}
+    pending={rows:r.data,H,map};
+    const opts=['<option value="">— nahi hai —</option>',...H.map(h=>`<option>${esc(h)}</option>`)].join('');
+    $('mapgrid').innerHTML=Object.keys(FIELDS).map(k=>`<label>${FIELDS[k][0]}<select data-k="${k}">${opts}</select></label>`).join('');
+    $('mapgrid').querySelectorAll('select').forEach(s=>{s.value=map[s.dataset.k]||'';s.onchange=()=>{pending.map[s.dataset.k]=s.value}});
+    $('mapbox').hidden=false;say('m1',`${r.data.length} rows mili. Columns check karke save karein.`)},
+    error:()=>say('m1','File padh nahi paya. CSV hi hai na?',true)})};
+async function saveList(replace){
+  if(!pending)return;if(!pending.map.note){say('m1','Note / Enquiry column chunna zaroori hai.',true);return}
+  if(replace&&!(await ask('Purani list hatayein?','Saari purani enquiries aur Dev ke decisions hat jayenge. Pehle "Updated sheet download" kar lena achha hai.','Haan, hatao')))return;
+  say('m1','Save ho raha hai...');
+  try{
+    if(replace){for(let i=0;i<ENQ.length;i+=400){const b=writeBatch(db);ENQ.slice(i,i+400).forEach(e=>b.delete(doc(db,'enquiries',e.id)));await b.commit()}ENQ=[]}
+    const g=(r,k)=>pending.map[k]?String(r[pending.map[k]]??'').trim():'';
+    const base=ENQ.length?Math.max(...ENQ.map(e=>e.order||0))+1:0;
+    const rows=pending.rows.filter(r=>Object.values(r).some(v=>String(v??'').trim())).map((r,i)=>{
+      const extra={};pending.H.forEach(h=>{if(!Object.values(pending.map).includes(h)&&String(r[h]??'').trim())extra[h]=String(r[h]).trim().slice(0,300)});
+      return {name:g(r,'name'),phone:g(r,'phone'),note:g(r,'note'),enqDate:g(r,'enqDate'),followDate:g(r,'followDate'),status:g(r,'status'),extra,order:base+i,decision:'',reason:'',message:'',adminStatus:'',checkedOn:''}});
+    for(let i=0;i<rows.length;i+=400){const b=writeBatch(db);rows.slice(i,i+400).forEach(r=>{const ref=doc(collection(db,'enquiries'));r.id=ref.id;const {id,...data}=r;b.set(ref,data)});await b.commit()}
+    ENQ=ENQ.concat(rows);pending=null;$('mapbox').hidden=true;$('csv').value='';renderEnq();say('m1',`${rows.length} enquiries save ho gayi.`);
+  }catch(e){say('m1','Save nahi hua: '+(e.code||e.message),true)}
+}
+$('saveAdd').onclick=()=>saveList(false);$('saveReplace').onclick=()=>saveList(true);
+
+function renderEnq(){
+  const c={all:ENQ.length};Object.keys(LABEL).forEach(k=>c[k]=ENQ.filter(e=>e.decision===k).length);
+  const pend=ENQ.filter(e=>e.decision==='send_message'&&e.adminStatus==='Pending').length;
+  $('stats').innerHTML=ENQ.length?[['Kul enquiries',ENQ.length],['Aaj call',c.call_today],['Message approval baaki',pend],['Admin se poocho',c.ask_admin],['Chhod do',c.leave_alone]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join(''):'';
+  $('tabs').innerHTML=ENQ.length?[['all','Sab'],...Object.entries(LABEL)].map(([k,l])=>`<button data-f="${k}" class="${filter===k?'on':''}">${l} (${c[k]})</button>`).join(''):'';
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderEnq()});
+  const list=ENQ.filter(e=>filter==='all'||e.decision===filter);
+  $('cards').innerHTML=!ENQ.length?'<div class="empty">Abhi koi enquiry nahi hai. Upar se CSV upload karein.</div>':list.length?list.map(card).join(''):'<div class="empty">Is list mein abhi kuch nahi.</div>';
+  $('cards').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.id,b.dataset.a));
+  $('cards').querySelectorAll('textarea').forEach(t=>t.onchange=()=>{const e=ENQ.find(x=>x.id===t.dataset.id);upd(e,{message:t.value,adminStatus:'Pending'})});
+  $('cards').querySelectorAll('select[data-d]').forEach(s=>s.onchange=()=>{const e=ENQ.find(x=>x.id===s.dataset.d);upd(e,{decision:s.value,adminStatus:s.value==='send_message'?'Pending':'Admin ne badla'})});
+}
+function card(e){
+  const stop=optedOut(e),d=e.decision;
+  let h=`<div class="card ${esc(d)}"><div class="top"><span class="nm">${esc(e.name||'(naam nahi)')}</span><span class="mute">${esc(e.phone||'phone nahi')}</span>`;
+  if(stop)h+=`<span class="tag stop">Mana kiya hai — koi message nahi</span>`;
+  if(d)h+=`<span class="tag">${LABEL[d]||esc(d)}</span>`;
+  if(e.adminStatus&&e.adminStatus!=='Pending')h+=`<span class="tag ok">${esc(e.adminStatus)}</span>`;
+  h+=`</div>`;
+  if(e.note)h+=`<div class="note">${esc(e.note)}</div>`;
+  const dates=[e.enqDate&&'Enquiry: '+e.enqDate,e.followDate&&'Follow-up: '+e.followDate].filter(Boolean).join(' · ');
+  if(dates)h+=`<div class="mute" style="font-size:15px">${esc(dates)}</div>`;
+  if(!d)return h+`<div class="mute">Dev ne abhi check nahi kiya.</div></div>`;
+  h+=`<div class="why"><b>Dev:</b> ${esc(e.reason)}</div>`;
+  if(d==='send_message'&&!stop){
+    h+=`<textarea data-id="${esc(e.id)}" aria-label="Message">${esc(e.message)}</textarea>`;
+    if(/₹|rs\.?\s?\d|\d+\s?%|discount|free|guarantee/i.test(e.message||''))h+=`<div class="warn">Dhyaan dein: message mein paisa / offer jaisi baat hai — sach ho tabhi approve karein.</div>`;
+    h+=`<div class="row">`;
+    if(e.adminStatus==='Approved')h+=`<button data-a="copy" data-id="${esc(e.id)}">Message copy karo</button><button class="ghost" data-a="sent" data-id="${esc(e.id)}">Bhej diya ✓</button>`;
+    else if(e.adminStatus==='Sent')h+=`<span class="mute">Bhej diya gaya.</span>`;
+    else h+=`<button data-a="approve" data-id="${esc(e.id)}">Approve karo</button><button class="ghost" data-a="reject" data-id="${esc(e.id)}">Reject</button>`;
+    h+=`</div>`;
+  }
+  if(d==='call_today'&&!stop)h+=`<div class="row">${e.phone?`<a class="btn ghost" href="tel:${esc(e.phone.replace(/[^\d+]/g,''))}">Call: ${esc(e.phone)}</a>`:''}<button class="ghost" data-a="called" data-id="${esc(e.id)}">Call ho gaya ✓</button></div>`;
+  if(!stop)h+=`<label class="mute" style="max-width:280px">Decision badlein<select data-d="${esc(e.id)}">${Object.entries(LABEL).map(([k,l])=>`<option value="${k}" ${k===d?'selected':''}>${l}</option>`).join('')}</select></label>`;
+  return h+`</div>`;
+}
+async function act(id,a){const e=ENQ.find(x=>x.id===id);if(!e||optedOut(e))return;
+  if(a==='approve'){if(!(e.message||'').trim())return;upd(e,{adminStatus:'Approved'})}
+  if(a==='reject')upd(e,{adminStatus:'Rejected'});
+  if(a==='sent')upd(e,{adminStatus:'Sent',sentOn:TODAY});
+  if(a==='called')upd(e,{adminStatus:'Called',calledOn:TODAY});
+  if(a==='copy'){try{await navigator.clipboard.writeText(e.message);say('m2','Message copy ho gaya — ab apne phone se bhej dein.')}catch(x){say('m2','Copy nahi hua, text select karke copy karein.',true)}}
+}
+$('dl').onclick=()=>{const cols=[...OUT];const ex=[...new Set(ENQ.flatMap(e=>Object.keys(e.extra||{})))];
+  download(`Devlok_Hospital_followup_${TODAY}.csv`,Papa.unparse(ENQ.map(e=>{const o={};cols.forEach(k=>o[k]=e[k]??'');ex.forEach(k=>o[k]=e.extra?.[k]??'');return o}),{columns:[...cols,...ex]}))};
+
+/* ---------- DEV AGENT (Gemini function calling) ---------- */
+const SYS=`You are "Dev", the AI follow-up assistant of Devlok Hospital, 4 Phool Bagh Colony, Suraj Kund Road, Meerut. Phone 0121 4333304. Doctors: Dr. Rajeev Gupta MS (Ortho) — orthopaedics; Dr. Reena Gupta DGO — gynaecology; Dr. Sankalp Pasricha — physiotherapy. These are the ONLY hospital facts you know.
+Work like an employee: call get_today, then call list_pending_enquiries, decide each one and call record_decision for every enquiry it returned. Repeat list_pending_enquiries until it returns none, then reply with one short Hinglish line summary.
+Decisions: "call_today" (follow-up date is today/past, they asked for a call, or warm recent enquiry), "send_message" (a gentle reminder/check-in fits), "leave_alone" (nothing needed now, already handled, or they asked not to be contacted), "ask_admin" (needs prices, rates, timings, availability, medical answers, or the note is unclear).
+Hard rules: never invent facts — no prices, fees, timings, dates, offers, diagnoses, medical advice or promises; if needed, choose ask_admin. If someone asked not to be contacted, choose leave_alone with empty message. Message only for send_message: 2-4 short polite lines in the SAME language and script as the note (Devanagari Hindi, Roman Hinglish, or English), use their name, end with "– Devlok Hospital". Reason: max 15 words, simple Hinglish.`;
+const TOOLS=[
+ {name:'get_today',description:'Returns today\'s date and weekday.',parameters:{type:'object',properties:{}}},
+ {name:'list_pending_enquiries',description:'Returns up to 8 enquiries that still need a decision today.',parameters:{type:'object',properties:{}}},
+ {name:'record_decision',description:'Save your decision for one enquiry.',parameters:{type:'object',properties:{id:{type:'string'},decision:{type:'string',enum:Object.keys(LABEL)},reason:{type:'string'},message:{type:'string',description:'WhatsApp/SMS draft, only for send_message; else empty'}},required:['id','decision','reason']}}
+];
+let stopFlag=false;
+const todo=()=>ENQ.filter(e=>e.checkedOn!==TODAY&&!optedOut(e));
+async function tool(name,args){
+  if(name==='get_today')return {date:TODAY,weekday:NOW.toLocaleDateString('en-IN',{weekday:'long'})};
+  if(name==='list_pending_enquiries'){const l=todo().filter(e=>!e._sent).slice(0,8);l.forEach(e=>e._sent=1);return {enquiries:l.map(e=>({id:e.id,name:e.name,has_phone:!!e.phone,enquiry_date:e.enqDate,follow_up_date:e.followDate,note:e.note,status:e.status,other:e.extra||{}})),remaining_after_this:Math.max(0,todo().filter(e=>!e._sent).length)}}
+  if(name==='record_decision'){const e=ENQ.find(x=>x.id===args.id);if(!e)return {ok:false,error:'unknown id'};
+    let d=LABEL[args.decision]?args.decision:'ask_admin';let msg=d==='send_message'?String(args.message||'').trim():'';
+    if(optedOut(e)){d='leave_alone';msg=''}
+    if(d==='send_message'&&(!msg||!e.phone))d='ask_admin';
+    await upd(e,{decision:d,reason:String(args.reason||'').slice(0,200),message:msg,adminStatus:d==='send_message'?'Pending':'',checkedOn:TODAY});
+    const n=ENQ.length,done=ENQ.filter(x=>x.checkedOn===TODAY).length;$('prog').style.width=Math.round(done/n*100)+'%';say('m2',`${done}/${n} check ho gayi`);
+    $('log').textContent+=`• ${e.name||e.id}: ${LABEL[d]}\n`;$('log').scrollTop=1e9;return {ok:true,saved_decision:d}}
+  return {ok:false,error:'unknown tool'};
+}
+$('run').onclick=async()=>{
+  if(!ENQ.length){say('m2','Pehle enquiry list upload karein.',true);return}
+  // Jo mana kar chuke unhe Dev tak bheja hi nahi jata
+  for(const e of ENQ.filter(e=>e.checkedOn!==TODAY&&optedOut(e)))await upd(e,{decision:'leave_alone',reason:'Inhone contact na karne ko kaha hai — kabhi message nahi.',message:'',adminStatus:'Do not contact',checkedOn:TODAY});
+  if(!todo().length){say('m2','Aaj ki saari enquiries check ho chuki hain.');return}
+  ENQ.forEach(e=>delete e._sent);stopFlag=false;$('run').disabled=true;$('stop').hidden=false;$('log').hidden=false;$('log').textContent='';
+  const contents=[{role:'user',parts:[{text:'Aaj ki saari pending enquiries check karo.'}]}];
+  try{
+    for(let step=0;step<80&&!stopFlag;step++){
+      const c=await gemini(contents,TOOLS,SYS);
+      if(!c||!c.parts){break}
+      contents.push(c);
+      const calls=c.parts.filter(p=>p.functionCall);
+      if(!calls.length){const t=c.parts.map(p=>p.text||'').join('').trim();if(t)$('log').textContent+='Dev: '+t+'\n';break}
+      const parts=[];for(const p of calls)parts.push({functionResponse:{name:p.functionCall.name,response:await tool(p.functionCall.name,p.functionCall.args||{})}});
+      contents.push({role:'user',parts});
+    }
+    const left=todo().length;say('m2',left?`${left} enquiries baaki hain — "Dev, aaj ki list check karo" dobara dabayein.`:'Ho gaya! Neeche messages approve karein.',!!left);
+  }catch(e){say('m2',e.message,true)}
+  $('run').disabled=false;$('stop').hidden=true;
+};
+$('stop').onclick=()=>{stopFlag=true;say('m2','Roka ja raha hai...')};
+
+/* ---------- DEV CHAT (read-only tools) ---------- */
+const CHAT_SYS=`You are "Dev", the AI assistant of Devlok Hospital, Meerut (phone 0121 4333304; Dr. Rajeev Gupta MS Ortho, Dr. Reena Gupta DGO, Dr. Sankalp Pasricha physiotherapist). You talk with the hospital manager (admin) in simple Hinglish (Roman script) unless they write in Hindi or English. Today is ${TODAY}.
+Use the tools to look at real data before answering questions about enquiries or stock. Answer only from tool results — never guess numbers, names, prices or timings. You cannot send messages or change data; if asked, say the admin must approve and send it from the follow-up list. You may draft a message for the admin to review. Never give diagnoses or medical advice. Never suggest contacting someone marked opted_out. Keep answers short, use short bullet lines.`;
+const CHAT_TOOLS=[
+ {name:'enquiry_overview',description:'Counts of enquiries by Dev decision and admin status, and how many came in the last 7 days.',parameters:{type:'object',properties:{}}},
+ {name:'find_enquiries',description:'List enquiries, optionally filtered. Returns at most 25.',parameters:{type:'object',properties:{text:{type:'string',description:'words to match in name or note'},decision:{type:'string',enum:['any',...Object.keys(LABEL)]},admin_status:{type:'string',description:'e.g. Pending, Approved, Sent, Called, Rejected, or any'}}}},
+ {name:'stock_alerts',description:'Medicines that are low, expiring within 60 days, expired, or not counted for 7 days.',parameters:{type:'object',properties:{}}},
+ {name:'find_medicines',description:'Search medicines by name or salt. Returns at most 25.',parameters:{type:'object',properties:{text:{type:'string'}}}}
+];
+const pub=e=>({name:e.name,note:e.note,enquiry_date:e.enqDate,follow_up_date:e.followDate,decision:e.decision||'not checked',reason:e.reason,admin_status:e.adminStatus,opted_out:optedOut(e),has_phone:!!e.phone,draft_message:e.decision==='send_message'?e.message:''});
+const pmed=m=>({name:m.name,generic:m.generic,batch:m.batch,qty:m.qty,minQty:m.minQty,expiry:m.expiry,days_to_expiry:daysTo(m.expiry),mrp:m.mrp,last_counted:m.updatedAt?ymd(new Date(m.updatedAt)):'never'});
+function chatTool(n,a){
+  if(n==='enquiry_overview'){const by={};ENQ.forEach(e=>{const k=e.decision||'not checked';by[k]=(by[k]||0)+1});const st={};ENQ.forEach(e=>{if(e.adminStatus)st[e.adminStatus]=(st[e.adminStatus]||0)+1});
+    const wk=ENQ.filter(e=>{const d=daysTo(e.enqDate);return d!==null&&!isNaN(d)&&d<=0&&d>=-7}).length;return {total:ENQ.length,by_decision:by,by_admin_status:st,last_7_days:wk,opted_out:ENQ.filter(optedOut).length}}
+  if(n==='find_enquiries'){const t=String(a.text||'').toLowerCase();return {enquiries:ENQ.filter(e=>(!t||`${e.name} ${e.note}`.toLowerCase().includes(t))&&(!a.decision||a.decision==='any'||e.decision===a.decision)&&(!a.admin_status||a.admin_status==='any'||String(e.adminStatus).toLowerCase()===String(a.admin_status).toLowerCase())).slice(0,25).map(pub)}}
+  if(n==='stock_alerts')return {total_medicines:MEDS.length,alerts:MEDS.filter(m=>isLow(m)||isOld(m)||(daysTo(m.expiry)??999)<=60).map(pmed)};
+  if(n==='find_medicines'){const t=String(a.text||'').toLowerCase();return {medicines:MEDS.filter(m=>!t||`${m.name} ${m.generic}`.toLowerCase().includes(t)).slice(0,25).map(pmed)}}
+  return {error:'unknown tool'};
+}
+let chatHist=[];
+function bubble(t,who){const d=document.createElement('div');d.className='bub '+who;d.textContent=t;$('chatLog').appendChild(d);$('chatLog').scrollTop=1e9;return d}
+async function chatSend(q){q=q.trim();if(!q)return;bubble(q,'me');$('chatIn').value='';$('chatBtn').disabled=true;const wait=bubble('Dev soch raha hai...','dev');
+  chatHist.push({role:'user',parts:[{text:q}]});if(chatHist.length>30)chatHist=chatHist.slice(-30);while(chatHist.length&&!(chatHist[0].role==='user'&&chatHist[0].parts.some(p=>p.text)))chatHist.shift();
+  try{let ans='';for(let i=0;i<6;i++){const c=await gemini(chatHist,CHAT_TOOLS,CHAT_SYS);if(!c?.parts){ans='Dev jawab nahi de paya, dobara poochiye.';break}chatHist.push(c);
+      const calls=c.parts.filter(p=>p.functionCall);if(!calls.length){ans=c.parts.map(p=>p.text||'').join('').trim();break}
+      chatHist.push({role:'user',parts:calls.map(p=>({functionResponse:{name:p.functionCall.name,response:chatTool(p.functionCall.name,p.functionCall.args||{})}}))})}
+    wait.textContent=ans||'Dev jawab nahi de paya, dobara poochiye.'}
+  catch(e){wait.textContent=e.message;chatHist=[]}
+  $('chatBtn').disabled=false}
+$('chatForm').onsubmit=ev=>{ev.preventDefault();chatSend($('chatIn').value)};
+$('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>chatSend(b.textContent));
+
+/* ---------- PHARMACY ---------- */
+let MEDS=[];
+const daysTo=s=>s?Math.round((new Date(s+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5):null;
+const isLow=m=>Number(m.qty)<=Number(m.minQty||0);
+const isOld=m=>!m.updatedAt||Date.now()-m.updatedAt>7*864e5;
+async function loadMeds(){try{const s=await getDocs(collection(db,'medicines'));MEDS=s.docs.map(d=>({id:d.id,...d.data()}));MEDS.sort((a,b)=>String(a.name).localeCompare(String(b.name)));renderMeds()}catch(e){say('mP','Stock load nahi hua: '+(e.code||e.message),true)}}
+function renderMeds(){
+  const low=MEDS.filter(isLow).length,exp=MEDS.filter(m=>{const d=daysTo(m.expiry);return d!==null&&d>=0&&d<=60}).length,gone=MEDS.filter(m=>{const d=daysTo(m.expiry);return d!==null&&d<0}).length,old=MEDS.filter(isOld).length;
+  $('pstats').innerHTML=[['Kul dawaiyan',MEDS.length,0],['Kam stock',low,low],['60 din mein expiry',exp,exp],['Expire ho chuki',gone,gone],['7 din se update nahi',old,old]].map(([l,n,b])=>`<div class="stat ${b?'bad':''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  const q=$('psearch').value.trim().toLowerCase(),f=$('pfilter').value;
+  const list=MEDS.filter(m=>(!q||`${m.name} ${m.generic}`.toLowerCase().includes(q))&&(f==='all'||(f==='low'&&isLow(m))||(f==='exp'&&(daysTo(m.expiry)??999)<=60)||(f==='old'&&isOld(m))));
+  $('pbody').innerHTML=list.length?list.map(m=>{const d=daysTo(m.expiry);const et=d===null?'':d<0?'<span class="tag stop">Expired</span>':d<=60?`<span class="tag warn">${d} din</span>`:'';
+    return `<tr class="${isLow(m)?'low':''}"><td><b>${esc(m.name)}</b></td><td>${esc(m.generic)}</td><td>${esc(m.batch)}</td><td>${esc(m.expiry)} ${et}</td><td class="num q">${esc(m.qty)}</td><td class="num">${esc(m.minQty)}</td><td class="num">${esc(m.mrp)}</td><td>${m.updatedAt?esc(new Date(m.updatedAt).toLocaleDateString('en-IN')):'—'}</td>
+    <td><div class="row" style="flex-wrap:nowrap"><button class="small ghost" data-m="minus" data-id="${esc(m.id)}" aria-label="Ek kam">−</button><button class="small ghost" data-m="plus" data-id="${esc(m.id)}" aria-label="Ek zyada">+</button><button class="small ghost" data-m="edit" data-id="${esc(m.id)}">Edit</button><button class="small ghost" data-m="del" data-id="${esc(m.id)}">Hatao</button></div></td></tr>`}).join(''):`<tr><td colspan="9" class="mute">${MEDS.length?'Kuch nahi mila.':'Abhi koi dawai nahi. "+ Nayi dawai" dabayein ya CSV import karein.'}</td></tr>`;
+  $('pbody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>medAct(b.dataset.id,b.dataset.m));
+}
+$('psearch').oninput=renderMeds;$('pfilter').onchange=renderMeds;
+const pubStatus=m=>Number(m.qty)<=0||(daysTo(m.expiry)??1)<0?'out':isLow(m)?'low':'available';
+const pubWrite=m=>setDoc(doc(db,'publicMedicines',m.id),{name:m.name,generic:m.generic||'',mrp:m.mrp??'',status:pubStatus(m),updatedAt:m.updatedAt||Date.now()});
+async function saveMed(m,note){const {id,...data}=m;data.updatedAt=Date.now();try{await setDoc(doc(db,'medicines',id),data);m.updatedAt=data.updatedAt;await pubWrite(m);m.updatedAt=data.updatedAt;if(note)await addDoc(collection(db,'stockLog'),{medId:id,name:m.name,qty:Number(m.qty),note,at:data.updatedAt});return true}catch(e){say('mP','Save nahi hua: '+(e.code||e.message),true);return false}}
+async function medAct(id,a){const m=MEDS.find(x=>x.id===id);if(!m)return;
+  if(a==='plus'||a==='minus'){m.qty=Math.max(0,Number(m.qty||0)+(a==='plus'?1:-1));renderMeds();await saveMed(m,a==='plus'?'+1':'-1');renderMeds()}
+  if(a==='edit')medForm(m);
+  if(a==='del'&&await ask('Dawai hatayein?',`"${m.name}" stock list se hat jayegi.`,'Haan, hatao')){try{await deleteDoc(doc(db,'medicines',id));await deleteDoc(doc(db,'publicMedicines',id));MEDS=MEDS.filter(x=>x!==m);renderMeds()}catch(e){say('mP','Hata nahi paye: '+(e.code||e.message),true)}}
+}
+function medForm(m){
+  const isNew=!m;m=m||{name:'',generic:'',batch:'',expiry:'',qty:0,minQty:10,mrp:'',supplier:''};
+  const F=[['name','Dawai ka naam','text'],['generic','Salt / generic','text'],['batch','Batch no.','text'],['expiry','Expiry','date'],['qty','Stock (kitne)','number'],['minQty','Minimum stock (isse kam ho to alert)','number'],['mrp','MRP ₹','number'],['supplier','Supplier','text']];
+  $('dform').innerHTML=`<h3>${isNew?'Nayi dawai':'Dawai edit karo'}</h3><div class="grid">${F.map(([k,l,t])=>`<label>${l}<input name="${k}" type="${t}" ${t==='number'?'min="0" step="any"':''} value="${esc(m[k])}" ${k==='name'?'required':''}></label>`).join('')}</div><div class="row"><button value="ok" class="red">Save karo</button><button value="no" class="ghost" formnovalidate>Cancel</button></div>`;
+  const d=$('dlg');d.returnValue='';d.onclose=async()=>{if(d.returnValue!=='ok')return;const fd=new FormData($('dform'));const o={...m};F.forEach(([k,,t])=>{const v=String(fd.get(k)??'').trim();o[k]=t==='number'?(v===''?'':Number(v)):v});if(!o.name)return;
+    if(isNew)o.id=doc(collection(db,'medicines')).id;
+    if(await saveMed(o,isNew?'naya':'edit')){if(isNew)MEDS.push(o);else Object.assign(m,o);MEDS.sort((a,b)=>String(a.name).localeCompare(String(b.name)));renderMeds();say('mP','Save ho gaya.')}};
+  d.showModal();
+}
+$('addMed').onclick=()=>medForm(null);
+$('pubSync').onclick=async()=>{say('mP','Website ki list update ho rahi hai...');try{const s=await getDocs(collection(db,'publicMedicines'));const ids=new Set(MEDS.map(m=>m.id));for(const d of s.docs)if(!ids.has(d.id))await deleteDoc(doc(db,'publicMedicines',d.id));for(const m of MEDS)await pubWrite(m);say('mP',`Website par ${MEDS.length} dawaiyan dikh rahi hain.`)}catch(e){say('mP','Update nahi hua: '+(e.code||e.message),true)}};
+$('weekly').onclick=()=>{if(!MEDS.length){say('mP','Pehle dawaiyan jodein.',true);return}
+  $('wbody').innerHTML=MEDS.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.batch)}</td><td class="num">${esc(m.qty)}</td><td><input type="number" min="0" data-w="${esc(m.id)}" aria-label="${esc(m.name)} nayi ginti"></td></tr>`).join('');
+  $('weeklyBox').hidden=false;$('weeklyBox').scrollIntoView({behavior:'smooth'})};
+$('wcancel').onclick=()=>$('weeklyBox').hidden=true;
+$('wsave').onclick=async()=>{let n=0;for(const i of $('wbody').querySelectorAll('input[data-w]')){if(i.value==='')continue;const m=MEDS.find(x=>x.id===i.dataset.w);const v=Number(i.value);if(!m||!(v>=0))continue;m.qty=v;if(await saveMed(m,'weekly count'))n++}
+  $('weeklyBox').hidden=true;renderMeds();say('mP',`${n} dawaiyon ka stock update ho gaya (${TODAY}).`)};
+$('pcsv').onchange=ev=>{const f=ev.target.files[0];if(!f)return;Papa.parse(f,{header:true,skipEmptyLines:true,complete:async r=>{let n=0;
+  for(const row of r.data){const g=k=>String(row[k]??row[k.toLowerCase()]??'').trim();if(!g('name'))continue;
+    const ex=MEDS.find(m=>m.name.toLowerCase()===g('name').toLowerCase()&&String(m.batch||'')===g('batch'));
+    const o={...(ex||{id:doc(collection(db,'medicines')).id}),name:g('name'),generic:g('generic'),batch:g('batch'),expiry:g('expiry'),qty:Number(g('qty')||0),minQty:Number(g('minQty')||0),mrp:g('mrp')===''?'':Number(g('mrp')),supplier:g('supplier')};
+    if(await saveMed(o,'csv import')){if(ex)Object.assign(ex,o);else MEDS.push(o);n++}}
+  MEDS.sort((a,b)=>String(a.name).localeCompare(String(b.name)));renderMeds();$('pcsv').value='';say('mP',`${n} dawaiyan import ho gayi.`)}})};
+$('pexport').onclick=()=>download(`Devlok_Pharmacy_stock_${TODAY}.csv`,Papa.unparse(MEDS.map(m=>({name:m.name,generic:m.generic,batch:m.batch,expiry:m.expiry,qty:m.qty,minQty:m.minQty,mrp:m.mrp,supplier:m.supplier,lastUpdate:m.updatedAt?ymd(new Date(m.updatedAt)):''})),{columns:['name','generic','batch','expiry','qty','minQty','mrp','supplier','lastUpdate']}));
+$('devPharm').onclick=async()=>{say('mP','Dev stock dekh raha hai...');$('devReport').hidden=true;
+  const TT=[{name:'get_stock_alerts',description:'Returns medicines that are low, expiring within 60 days, expired, or not counted in 7 days.',parameters:{type:'object',properties:{}}}];
+  const contents=[{role:'user',parts:[{text:'Pharmacy ka stock check karke report do.'}]}];
+  const sys=`You are "Dev", pharmacy helper at Devlok Hospital. Today is ${TODAY}. Call get_stock_alerts, then write a short Hinglish report (max 8 bullet lines): what to reorder, what to remove/return for expiry, what to recount. Use only the data returned. No medical advice.`;
+  try{for(let s=0;s<4;s++){const c=await gemini(contents,TT,sys);if(!c?.parts)break;contents.push(c);const calls=c.parts.filter(p=>p.functionCall);
+      if(!calls.length){$('devReport').textContent=c.parts.map(p=>p.text||'').join('').trim();$('devReport').hidden=false;say('mP','');return}
+      contents.push({role:'user',parts:calls.map(p=>({functionResponse:{name:p.functionCall.name,response:{alerts:MEDS.filter(m=>isLow(m)||isOld(m)||(daysTo(m.expiry)??999)<=60).map(m=>({name:m.name,batch:m.batch,qty:m.qty,minQty:m.minQty,expiry:m.expiry,days_to_expiry:daysTo(m.expiry),last_counted:m.updatedAt?ymd(new Date(m.updatedAt)):'never'})),total_medicines:MEDS.length}}}))})}
+    say('mP','Dev report nahi bana paya.',true)}catch(e){say('mP',e.message,true)}};
+</script>
+</body>
+</html>

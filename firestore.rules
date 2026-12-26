@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Admin = hospitaldevlok@gmail.com, jisne password + Google Authenticator (TOTP) se login kiya ho
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'hospitaldevlok@gmail.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_second_factor == 'totp';
+    }
+    // Website ki public dawai list: sab padh sakte hain, sirf admin badal sakta hai
+    match /publicMedicines/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Baaki sab (enquiries, stock, log): sirf admin
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

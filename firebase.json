@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": ["firebase.json", "firestore.rules", "README.md", "**/.*"],
+    "headers": [{ "source": "admin.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+  },
+  "firestore": { "rules": "firestore.rules" }
+}
