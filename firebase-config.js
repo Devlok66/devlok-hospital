@@ -1,12 +1,12 @@
 // Firebase Console > Project settings > Your apps > Web app > "SDK setup and configuration" (Config)
 // Wahan se ye values copy karke yahan paste karein. (Ye values secret nahi hoti, website mein rehti hi hain.)
 export const firebaseConfig = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE.firebaseapp.com",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE.appspot.com",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE"
+  apiKey: "AIzaSyBMu8t3vZbFE72M5CSnbzV_wfQPJOcM7eY",
+  authDomain: "devlok-hospital.firebaseapp.com",
+  projectId: "devlok-hospital",
+  storageBucket: "devlok-hospital.firebasestorage.app",
+  messagingSenderId: "470117869247",
+  appId: "1:470117869247:web:de917f295a513e07efc80a"
 };
 
 // Sirf isi email wala account admin login kar payega (password + Google Authenticator code).
