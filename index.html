@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Devlok Hospital, Meerut</title>
-<meta name="description" content="Devlok Hospital, Suraj Kund Road, Meerut — Orthopaedics (Dr. Rajeev Gupta, MS Ortho), Gynaecology (Dr. Reena Gupta, DGO) aur Physiotherapy (Dr. Sankalp Pasricha). Phone 0121 4333304.">
+<meta name="description" content="Devlok Hospital, Suraj Kund Road, Meerut — Orthopaedics (Dr. Rajeev Gupta, MS Ortho), Gynaecology (Dr. Reena Gupta, MBBS, DGO) aur Physiotherapy (Dr. Sankalp Pasricha). Phone 0121 4333304.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -15,7 +15,7 @@
 .hero p{font-size:19px;max-width:34em;opacity:.92}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 36px}
 .cta .ghost{border-color:#fff;color:#fff}
-.hero img{width:100%;max-width:420px;justify-self:end;display:block;border-radius:16px 16px 0 0;aspect-ratio:3/3.4;object-fit:cover}
+.hero img{width:100%;max-width:420px;justify-self:end;display:block;border-radius:16px 16px 0 0;aspect-ratio:3/3.6;object-fit:cover;object-position:50% 35%}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero img{justify-self:center}}
 .sec{padding:56px 0}
 .docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
@@ -52,7 +52,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <div class="cta"><a class="btn red" href="#book">Appointment book karein</a><a class="btn ghost" href="tel:+911214333304">Call: 0121 4333304</a></div>
 <p style="font-size:16px;margin:-20px 0 30px">OPD: subah 10 baje se shaam 7 baje tak</p>
 </div>
-<img src="img/building.jpg" alt="Devlok Hospital ki building, Suraj Kund Road, Meerut" width="382" height="510">
+<img src="img/building.jpg" alt="Devlok Hospital ki building, Suraj Kund Road, Meerut" width="760" height="1015">
 </div></section>
 
 <section class="sec" id="doctors"><div class="wrap">
@@ -60,7 +60,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <p class="mute" style="max-width:40em">Teen alag specialities, ek hi jagah — taaki parivaar ko alag-alag jagah na bhatakna pade.</p>
 <div class="docs">
 <article class="doc"><img src="img/dr-rajeev.jpg" alt="Dr. Rajeev Gupta" loading="lazy"><div><h3>Dr. Rajeev Gupta</h3><div class="deg">MS (Ortho)</div><p>Haddi, jod, fracture aur hadiyon se judi takleefon ka ilaaj.</p></div></article>
-<article class="doc"><img src="img/dr-reena.jpg" alt="Dr. Reena Gupta" loading="lazy"><div><h3>Dr. Reena Gupta</h3><div class="deg">DGO (Gynaecology)</div><p>Mahilaon ki sehat, pregnancy care aur stri rog se judi salah.</p></div></article>
+<article class="doc"><img src="img/dr-reena.jpg" alt="Dr. Reena Gupta" loading="lazy"><div><h3>Dr. Reena Gupta</h3><div class="deg">MBBS, DGO (Gynae)</div><p>Mahilaon ki sehat, pregnancy care aur stri rog se judi salah.</p></div></article>
 <article class="doc"><img src="img/dr-sankalp.jpg" alt="Dr. Sankalp Pasricha" loading="lazy"><div><h3>Dr. Sankalp Pasricha</h3><div class="deg">Physiotherapist</div><p>Dard, chot ke baad recovery aur operation ke baad rehab.</p></div></article>
 </div>
 </div></section>
@@ -147,9 +147,32 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </div>
 </div></section>
 <footer><div class="wrap"><span>© Devlok Hospital, Meerut · hospitaldevlok.in</span><a href="admin.html">Staff login</a></div></footer>
+<style>
+#devBtn{position:fixed;right:18px;bottom:18px;z-index:20;border-radius:999px;background:var(--acc);border-color:var(--acc);box-shadow:0 6px 20px #0003;padding:10px 18px}
+#devBox{position:fixed;right:18px;bottom:18px;z-index:21;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 90px));background:#fff;border-radius:16px;box-shadow:0 12px 40px #0004;display:flex;flex-direction:column;overflow:hidden}
+#devBox .top{background:var(--teal);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+#devBox .top b{font-size:18px}#devBox .top small{display:block;opacity:.85;font-size:13px;line-height:1.3}
+#devBox .top button{margin-left:auto;background:transparent;border:0;font-size:22px;min-height:36px;padding:0 6px}
+#devLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--soft)}
+.dm{max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;font-size:16px;line-height:1.45}
+.dm.bot{background:#fff;align-self:flex-start;border:1px solid var(--line)}.dm.me{background:var(--teal);color:#fff;align-self:flex-end}
+.dm a{color:var(--acc);font-weight:600}
+#devQuick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+#devQuick button{min-height:32px;font-size:14px;padding:2px 10px;background:#fff;color:var(--teal)}
+#devForm{display:flex;gap:6px;padding:10px 12px}#devForm button{flex:none}
+#devBox .warn{font-size:12px;color:var(--mute);padding:0 12px 10px;line-height:1.35}
+</style>
+<button id="devBtn" aria-label="Dev se baat karein">💬 Dev se poochhein</button>
+<div id="devBox" hidden role="dialog" aria-label="Dev — Devlok Hospital sahayak">
+<div class="top"><div><b>Dev</b><small>Devlok Hospital ka sahayak · timing, doctors, appointment, dawai</small></div><button id="devClose" aria-label="Band karein">✕</button></div>
+<div id="devLog" aria-live="polite"></div>
+<div id="devQuick"><button data-q="OPD timing kya hai?">Timing</button><button data-q="Kaun se doctors hain?">Doctors</button><button data-q="Appointment kaise book karein?">Appointment</button><button data-q="Hospital kahan hai?">Address</button></div>
+<form id="devForm"><input id="devIn" maxlength="400" autocomplete="off" placeholder="Apna sawaal likhein..." aria-label="Sawaal"><button>Bhejo</button></form>
+<div class="warn">Dev ek AI sahayak hai, doctor nahi — ilaaj ya dawai ki salah ke liye doctor se milein. Emergency mein turant <a href="tel:112">112</a> ya <a href="tel:+911214333304">0121 4333304</a> par call karein. Apna naam, number ya report yahan na likhein.</div>
+</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, BOOKING_SCRIPT_URL } from "./firebase-config.js";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -218,6 +241,57 @@ $('msearch').oninput=renderMeds;
     const t=Math.max(0,...MEDS.map(m=>m.updatedAt||0));if(t)$('mnote').textContent='Aakhri update: '+new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
   }catch(e){$('mbody').innerHTML='<tr><td colspan="4" class="mute">List abhi load nahi hui. Pharmacy par poochh lein: 0121 4333304</td></tr>'}
 })();
+
+/* ----- Dev: sabke liye sahayak ----- */
+const FACTS=`Devlok Hospital, 4 Phool Bagh Colony, Suraj Kund Road, Meerut. Phone: 0121 4333304. OPD: roz subah 10 baje se shaam 7 baje tak. Website: hospitaldevlok.in.
+Doctors: Dr. Rajeev Gupta — MS (Ortho): haddi, jod, fracture, kamar/ghutne ka dard. Dr. Reena Gupta — MBBS, DGO (Gynae): mahilaon ki sehat, pregnancy care, stri rog. Dr. Sankalp Pasricha — Physiotherapist: dard, chot ke baad recovery, operation ke baad rehab.
+Appointment: website par "Appointment book karein" form se (doctor, tarikh, 30 minute ka slot, 10 AM se 7 PM) ya 0121 4333304 par call karke. Badalna/cancel: call karein.
+Hospital ke paas ambulance hai aur andar wheelchair ki suvidha hai. Hospital mein pharmacy bhi hai.`;
+const EMERG=/seene\s*(mein|me)\s*dard|chest\s*pain|saans\s*(nahi|nahin|ruk|phool|lene)|breath|behosh|unconscious|bahut\s*khoon|bleeding|accident|haadsa|daura|seizure|stroke|lakwa|zeher|poison|jal\s*gay|emergency|labour\s*pain|dard\s*(shuru|zyada).*pregnan|pani\s*(toot|nikal)/i;
+const SELF=/suicide|khudkushi|aatmhatya|mar\s*jana|jeena\s*nahi|apne\s*aap\s*ko\s*(nuksaan|maar)|self.?harm|आत्महत्या/i;
+const DOSE=/kitni\s*(goli|tablet|dose)|dose|dosage|kitna\s*(le|khaa)|kaun\s*si\s*dawai\s*(lu|loon|le|khaa)|which\s*(medicine|tablet)\s*(should|to)/i;
+const link=s=>esc(s).replace(/0121 4333304/g,'<a href="tel:+911214333304">0121 4333304</a>').replace(/\b112\b/g,'<a href="tel:112">112</a>').replace(/14416/g,'<a href="tel:14416">14416</a>');
+function rule(q){const t=q.toLowerCase();
+  if(SELF.test(t))return 'Aap akele nahi hain. Abhi kisi apne ko paas bulayein. Turant baat karne ke liye Tele-MANAS (muft, 24 ghante) 14416 par call karein. Khatra abhi ho to 112 par call karein.';
+  if(EMERG.test(t))return 'Ye emergency ho sakti hai — intezaar na karein. Abhi 112 par call karein ya seedha hospital aayein / 0121 4333304 par call karein.';
+  if(DOSE.test(t))return 'Dawai aur uski matra doctor hi sahi bata sakte hain — main ye salah nahi de sakta. Appointment book karein ya 0121 4333304 par call karein.';
+  const med=MEDS.find(m=>m.name&&t.includes(String(m.name).toLowerCase().split(' ')[0]));
+  if(/dawai|medicine|tablet|pharmacy|stock|milegi|available|uplabdh/.test(t)||med){if(med)return `${med.name}: ${ST[med.status]||'pata nahi'}${med.mrp?` (MRP ₹${med.mrp})`:''}. Pakka karne ke liye pharmacy par 0121 4333304 par poochh lein.`;return 'Uplabdh dawaiyon ki list isi page ke "Pharmacy" hisse mein hai. Wahan naam likh kar dhoondh sakte hain, ya 0121 4333304 par poochh lein.'}
+  if(/time|timing|samay|kab|khula|open|opd|baje|sunday|ravivar/.test(t))return 'OPD roz subah 10 baje se shaam 7 baje tak hai. Kisi khaas din ke liye pakka karna ho to 0121 4333304 par call karein.';
+  if(/address|kahan|kaha|location|pata|rasta|direction|map/.test(t))return 'Devlok Hospital: 4, Phool Bagh Colony, Suraj Kund Road, Meerut. Raasta poochhna ho to 0121 4333304 par call karein.';
+  if(/phone|number|call|contact|sampark/.test(t))return 'Hospital ka number: 0121 4333304.';
+  if(/appoint|book|booking|slot|milna|dikhana/.test(t))return 'Appointment isi page ke "Appointment book karein" form se ho jaata hai: doctor, tarikh aur samay (10 AM–7 PM) chunein. Ya 0121 4333304 par call karein.';
+  if(/haddi|ortho|fracture|jod|ghutn|kamar|back|knee|rajeev/.test(t))return 'Haddi, jod, fracture, kamar ya ghutne ki takleef ke liye Dr. Rajeev Gupta — MS (Ortho) se milein. Appointment form se book karein ya 0121 4333304 par call karein.';
+  if(/gyn|pregnan|mahila|period|stri|delivery|garbh|reena/.test(t))return 'Mahilaon ki sehat aur pregnancy care ke liye Dr. Reena Gupta — MBBS, DGO (Gynae) se milein. Appointment form se book karein ya 0121 4333304 par call karein.';
+  if(/physio|exercise|rehab|sankalp|moch|sprain|stiff/.test(t))return 'Physiotherapy aur chot ke baad recovery ke liye Dr. Sankalp Pasricha (Physiotherapist) se milein. Appointment form se book karein.';
+  if(/doctor|dr\b|specialist/.test(t))return 'Hamare doctors:\n• Dr. Rajeev Gupta — MS (Ortho): haddi aur jod\n• Dr. Reena Gupta — MBBS, DGO (Gynae): mahila rog, pregnancy\n• Dr. Sankalp Pasricha — Physiotherapist';
+  if(/ambulance/.test(t))return 'Hospital ke paas ambulance hai. Zaroorat ho to turant 0121 4333304 par call karein, ya 112 par.';
+  if(/^(hi|hello|namaste|namaskar|hey)\b/.test(t))return 'Namaste! Main Dev hoon. Timing, doctors, appointment ya dawai ke baare mein poochhiye.';
+  return null}
+let DEVCFG=null;const devHist=[];let devCount=0;
+async function devCfg(){if(DEVCFG!==null)return DEVCFG;DEVCFG={};try{if(!DEMO&&!String(firebaseConfig.apiKey).startsWith('PASTE')){const d=await getDoc(doc(getFirestore(initializeApp(firebaseConfig,'dev')),'publicConfig','dev'));if(d.exists())DEVCFG=d.data()}}catch(e){}return DEVCFG}
+const DEV_SYS=`Tum "Dev" ho — Devlok Hospital, Meerut ki website ka sahayak. Sirf neeche diye facts aur pharmacy list se jawab do; kuch bhi apni taraf se mat banao. Pata na ho to kaho "iske liye 0121 4333304 par call karein".
+Niyam: (1) Bimari ka diagnosis, dawai ka naam ya dose kabhi mat batao — doctor se milne ki salah do aur sahi doctor batao. (2) Emergency jaise lakshan (seene mein dard, saans ki dikkat, behoshi, zyada khoon, accident, pregnancy mein tez dard) par sirf turant 112 ya 0121 4333304 par call karne ko kaho. (3) Naam, phone ya report mat maango. (4) Hospital se alag vishay par vinamrata se mana karo. (5) Jis bhasha mein sawaal ho usi mein, chhota (80 shabd tak) jawab do. Hinglish chalegi.
+FACTS:\n${FACTS}`;
+async function devAsk(q){
+  const r=rule(q);const cfg=await devCfg();
+  if(SELF.test(q)||EMERG.test(q)||DOSE.test(q)||!cfg.enabled||!cfg.key)return r||'Main ye nahi samajh paya. Timing, doctors, appointment ya dawai ke baare mein poochhiye — ya 0121 4333304 par call karein.';
+  if(++devCount>25)return r||'Aaj ke sawaal poore ho gaye. Baaki ke liye 0121 4333304 par call karein.';
+  const meds=MEDS.slice(0,150).map(m=>`${m.name}${m.generic?' ('+m.generic+')':''}: ${ST[m.status]||''}${m.mrp?' ₹'+m.mrp:''}`).join('; ')||'list khaali';
+  devHist.push({role:'user',parts:[{text:q}]});while(devHist.length>10)devHist.shift();
+  try{const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model||'gemini-3.5-flash-lite')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:DEV_SYS+'\nPHARMACY LIST: '+meds}]},contents:devHist,generationConfig:{temperature:0.2,maxOutputTokens:300}})});
+    const j=await res.json();const a=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
+    if(!res.ok||!a)throw 0;devHist.push({role:'model',parts:[{text:a}]});return a}
+  catch(e){devHist.pop();return r||'Abhi jawab nahi de pa raha. 0121 4333304 par call karein.'}}
+const devAdd=(t,who)=>{const d=document.createElement('div');d.className='dm '+who;d.innerHTML=who==='bot'?link(t):esc(t);$('devLog').append(d);$('devLog').scrollTop=1e9;return d};
+let devOpened=false;
+$('devBtn').onclick=()=>{$('devBox').hidden=false;$('devBtn').hidden=true;if(!devOpened){devOpened=true;devAdd('Namaste! Main Dev hoon, Devlok Hospital ka sahayak. Timing, doctors, appointment ya dawai ke baare mein poochhiye.','bot')}$('devIn').focus()};
+$('devClose').onclick=()=>{$('devBox').hidden=true;$('devBtn').hidden=false};
+let devBusy=false;
+async function devSend(q){q=q.trim();if(!q||devBusy)return;devBusy=true;devAdd(q,'me');$('devIn').value='';const w=devAdd('...','bot');w.innerHTML=link(await devAsk(q));$('devLog').scrollTop=1e9;devBusy=false}
+$('devForm').onsubmit=ev=>{ev.preventDefault();devSend($('devIn').value)};
+document.querySelectorAll('#devQuick [data-q]').forEach(b=>b.onclick=()=>devSend(b.dataset.q));
 </script>
 </body>
 </html>

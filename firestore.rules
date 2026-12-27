@@ -13,6 +13,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+    // Website Dev ki setting: sab padh sakte hain, sirf admin badal sakta hai
+    match /publicConfig/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
     // Baaki sab (enquiries, stock, log): sirf admin
     match /{document=**} {
       allow read, write: if isAdmin();

@@ -180,6 +180,16 @@ tr.low td.q{color:var(--acc);font-weight:800}
 <div class="row"><button id="gsave">Save karo</button><button id="gtest" class="ghost">Test karo</button><button id="gclear" class="ghost">Key hatao</button></div>
 <div class="msg" id="mS"></div>
 </div>
+<div class="panel" style="display:grid;gap:12px;max-width:620px;margin-top:18px">
+<h3>Website par Dev (sabke liye)</h3>
+<p class="mute" style="margin:0">Website par neeche "Dev se poochhein" button sabko dikhta hai. Bina key ke Dev pehle se likhe jawab deta hai (timing, doctors, appointment, address, dawai list). Neeche box tick karke key daalenge to Dev Gemini se jawab dega. Dawai ki matra ya bimari ki salah wo kabhi nahi deta, aur emergency mein 112 / hospital number batata hai.</p>
+<p style="margin:0;background:#fde9b8;border-radius:8px;padding:8px 10px;font-size:15px"><b>Dhyaan dein:</b> ye key website par aane wala koi bhi dekh sakta hai. Isliye admin wali key mat daalein. Ek <b>alag</b> key banayein, aur Google Cloud Console → APIs &amp; Services → Credentials mein us key par <b>Website restriction: hospitaldevlok.in/*</b> aur <b>API restriction: Generative Language API</b> laga dein.</p>
+<label style="flex-direction:row;align-items:center;gap:8px;font-size:16px"><input type="checkbox" id="pEnabled" style="width:auto;min-height:auto"> Website par Gemini se jawab do</label>
+<label>Website wali Gemini key (alag key)<input id="pKey" type="password" autocomplete="off" placeholder="AIza..."></label>
+<label>Model<input id="pModel" value="gemini-3.5-flash-lite"></label>
+<div class="row"><button id="pSave">Website ke liye save karo</button></div>
+<div class="msg" id="mP"></div>
+</div>
 </section>
 </main>
 
@@ -191,7 +201,7 @@ tr.low td.q{color:var(--acc);font-weight:800}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged, signOut, multiFactor, getMultiFactorResolver, TotpMultiFactorGenerator } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAIL, SHEET_URL } from "./firebase-config.js";
 
 const $=id=>document.getElementById(id);
@@ -247,7 +257,7 @@ onAuthStateChanged(auth,async u=>{
   if(u&&u.email!==ADMIN_EMAIL){await signOut(auth);say('mLogin','Ye account admin nahi hai.',true);return}
   if(u&&!hasTotp(u)){$('vLogin').hidden=false;$('nav').hidden=true;startEnroll(u);return}
   const inn=!!u;$('vLogin').hidden=inn;$('nav').hidden=!inn;
-  if(inn){show('dev');loadEnq();loadMeds()}else{['vDev','vPharmacy','vSettings'].forEach(v=>$(v).hidden=true);if(!justEnrolled&&$('fEnroll').hidden)step('pw')}
+  if(inn){show('dev');loadEnq();loadMeds();loadPub()}else{['vDev','vPharmacy','vSettings'].forEach(v=>$(v).hidden=true);if(!justEnrolled&&$('fEnroll').hidden)step('pw')}
   justEnrolled=false;
 });
 function show(v){['dev','pharmacy','settings'].forEach(x=>$('v'+x[0].toUpperCase()+x.slice(1)).hidden=x!==v);document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
@@ -278,6 +288,14 @@ async function gemini(contents,tools,system){
   }
   throw new Error('Gemini abhi busy hai, baad mein try karein.');
 }
+
+/* ---------- Website Dev (public) ---------- */
+async function loadPub(){try{const d=await getDoc(doc(db,'publicConfig','dev'));const c=d.exists()?d.data():{};$('pEnabled').checked=!!c.enabled;$('pKey').value=c.key||'';$('pModel').value=c.model||'gemini-3.5-flash-lite'}catch(e){say('mP','Setting load nahi hui: '+(e.code||e.message),true)}}
+$('pSave').onclick=async()=>{const key=$('pKey').value.trim(),enabled=$('pEnabled').checked;
+  if(enabled&&!key){say('mP','Pehle website wali key daalein.',true);return}
+  if(enabled&&key===lsGet('devlok-gkey')&&!confirm('Ye wahi key hai jo admin Dev use karta hai. Website par ye sabko dikh sakti hai. Phir bhi save karein?'))return;
+  try{await setDoc(doc(db,'publicConfig','dev'),{enabled,key:enabled?key:'',model:$('pModel').value.trim()||'gemini-3.5-flash-lite',updatedAt:Date.now()});say('mP',enabled?'Save ho gaya — website ka Dev ab Gemini se jawab dega.':'Save ho gaya — website ka Dev pehle se likhe jawab dega.')}
+  catch(e){say('mP','Save nahi hua: '+(e.code||e.message),true)}};
 
 /* ---------- ENQUIRIES ---------- */
 const LABEL={call_today:'Aaj call karo',send_message:'Message bhejo',leave_alone:'Abhi chhod do',ask_admin:'Admin se poocho'};
